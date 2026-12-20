@@ -190,6 +190,17 @@ npm start         # Express serves the API and the React app together
 
 Then open **http://localhost:5000**.
 
+### Deploying to Vercel (free)
+
+`vercel.json` and `api/index.js` are ready: Vercel serves the React app and runs Express and Socket.IO as one function.
+
+1. Import the GitHub repo on https://vercel.com/new.
+2. Connect a **MongoDB Atlas** database (Vercel's Storage tab can create a free one and sets `MONGODB_URI`).
+3. Add the environment variable `SESSION_SECRET` (any long random text) and deploy.
+4. Run `npm run seed` once from your laptop with `MONGO_URI`, `ADMIN_PASSWORD` and `DEMO_PASSWORD` set to your online values. This clears that database first.
+
+Limits on Vercel: session reminders are only sent while someone is using the site, and live chat reaches people on the same server instance (a page refresh always shows every message).
+
 ### Deploying to Render (free)
 
 1. Push the project to GitHub (the `.gitignore` already leaves out `node_modules` and `.env`).

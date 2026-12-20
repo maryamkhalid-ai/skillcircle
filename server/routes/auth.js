@@ -9,7 +9,7 @@ const { notifyMany } = require('../utils/notify');
 const { clean } = require('../utils/helpers');
 const { PRESETS } = require('../utils/avatars');
 
-const APP = () => process.env.CLIENT_URL || 'http://localhost:5173';
+const APP = () => process.env.CLIENT_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:5173');
 const uniDomain = () => (process.env.UNI_EMAIL_DOMAIN || '').toLowerCase();
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const strong = (p) => p.length >= 8 && /\d/.test(p) && /[A-Za-z]/.test(p);

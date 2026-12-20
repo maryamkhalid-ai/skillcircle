@@ -3,7 +3,7 @@
 require('dotenv').config({ quiet: true });
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
-const { connectDB } = require('../config/db');
+const { connectDB, MONGO_URI } = require('../config/db');
 const M = require('../models');
 
 // A date `offsetDays` from today at hour:minute (local time)
@@ -15,6 +15,10 @@ const skill = (name, type, level = 'intermediate') => ({ name, type, level });
 const accepted = (...users) => users.map((u) => ({ user: u._id, response: 'accepted' }));
 
 (async () => {
+  // The default passwords are published in the README, so they are only allowed on a local database
+  const isLocal = /^mongodb:\/\/(127\.0\.0\.1|localhost)[:/]/.test(MONGO_URI);
+  if (!isLocal && (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD === 'admin123' || !process.env.DEMO_PASSWORD || process.env.DEMO_PASSWORD === 'Password123'))
+    throw new Error('This is an online database. Set your own ADMIN_PASSWORD and DEMO_PASSWORD first.');
   await connectDB();
   await Promise.all(Object.values(M).map((Model) => Model.deleteMany({})));
   await Promise.all(Object.values(M).map((Model) => Model.syncIndexes()));
@@ -23,7 +27,8 @@ const accepted = (...users) => users.map((u) => ({ user: u._id, response: 'accep
   const adminPass = process.env.ADMIN_PASSWORD || 'admin123';
   await M.User.create({ name: 'Site Admin', email: adminEmail, passwordHash: await bcrypt.hash(adminPass, 10), role: 'admin', isVerified: true });
 
-  const pw = await bcrypt.hash('Password123', 10);
+  const demoPass = process.env.DEMO_PASSWORD || 'Password123';
+  const pw = await bcrypt.hash(demoPass, 10);
   const mk = (o) => M.User.create({ passwordHash: pw, isVerified: true, bio: `${o.department} student, semester ${o.semester}.`, lastSeen: ago(30), ...o });
 
   const maryam = await mk({ name: 'Maryam Khalid', email: 'maryam@st.ist.edu.pk', department: 'BS Computer Science', semester: 5, avatar: 'preset:hijabi',
@@ -137,6 +142,6 @@ const accepted = (...users) => users.map((u) => ({ user: u._id, response: 'accep
     { user: maryam._id, type: 'note', message: 'Ali Raza added a note: "Lab 6: REST API checklist"', link: `/groups/${web._id}?tab=notes`, isRead: true, createdAt: ago(3000) },
   ]);
 
-  console.log(`\nDatabase ready.\n  Admin:    ${adminEmail} / ${adminPass}\n  Students: maryam@st.ist.edu.pk, ali@, ayesha@, bilal@, fatima@, sara@, hamza@st.ist.edu.pk / Password123\n`);
+  console.log(`\nDatabase ready.\n  Admin:    ${adminEmail} / ${isLocal ? adminPass : '(your ADMIN_PASSWORD)'}\n  Students: maryam@st.ist.edu.pk, ali@, ayesha@, bilal@, fatima@, sara@, hamza@st.ist.edu.pk / ${isLocal ? demoPass : '(your DEMO_PASSWORD)'}\n`);
   await mongoose.disconnect();
 })().catch((e) => { console.error('Seed failed:', e.message); process.exit(1); });

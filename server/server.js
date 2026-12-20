@@ -20,7 +20,8 @@ const io = new Server(server);
 setIO(io);
 
 const isProd = process.env.NODE_ENV === 'production';
-if (isProd) app.set('trust proxy', 1); // e.g. behind Render's proxy
+if (isProd && !process.env.SESSION_SECRET) throw new Error('Set SESSION_SECRET to a long random text before running in production.');
+if (isProd) app.set('trust proxy', 1); // behind the proxy of Vercel or Render
 
 app.use(helmet({
   contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], connectSrc: ["'self'", 'ws:', 'wss:'], imgSrc: ["'self'", 'data:'], styleSrc: ["'self'", "'unsafe-inline'"] } },
@@ -67,10 +68,13 @@ setupSocket(io, sessionMiddleware);
 const PORT = process.env.PORT || 5000;
 connectDB()
   .then(() => {
-    server.listen(PORT, () => console.log(`SkillCircle API running at http://localhost:${PORT}`));
+    // On Vercel the platform opens the port itself and uses the exported server (see api/index.js)
+    if (!process.env.VERCEL) server.listen(PORT, () => console.log(`SkillCircle API running at http://localhost:${PORT}`));
     startReminderJob();
   })
   .catch((e) => {
     console.error(`\nCannot connect to MongoDB (${e.message}).\nIs MongoDB running? Check MONGO_URI in server/.env\n`);
     process.exit(1);
   });
+
+module.exports = server;

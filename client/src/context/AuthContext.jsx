@@ -33,7 +33,7 @@ export function AuthProvider({ children }) {
   // One socket while someone is logged in: live notifications, chat, typing and online status
   useEffect(() => {
     if (!user) return undefined;
-    const s = io({ withCredentials: true });
+    const s = io({ withCredentials: true, transports: ['websocket'] });
     s.on('notification', (n) => { setUnread((c) => c + 1); toast(n.message); window.dispatchEvent(new CustomEvent('sc:notification', { detail: n })); });
     setSocket(s);
     return () => { s.disconnect(); setSocket(null); };
