@@ -10,6 +10,6 @@ const { User } = require('../models');
   const users = await User.countDocuments();
   await mongoose.disconnect();
   if (users) return console.log('First run: the database already has users, nothing changed.');
-  if (!process.env.ADMIN_PASSWORD || !process.env.DEMO_PASSWORD) return console.log('First run: set ADMIN_PASSWORD and DEMO_PASSWORD, then deploy again to add the demo data.');
+  if (process.env.ALLOW_DEMO_PASSWORDS !== 'true' && (!process.env.ADMIN_PASSWORD || !process.env.DEMO_PASSWORD)) return console.log('First run: set ADMIN_PASSWORD and DEMO_PASSWORD, then deploy again to add the demo data.');
   require('./seed');
 })().catch((e) => { console.error('First run failed:', e.message); process.exit(1); });

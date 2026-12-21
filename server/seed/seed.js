@@ -17,7 +17,7 @@ const accepted = (...users) => users.map((u) => ({ user: u._id, response: 'accep
 (async () => {
   // The default passwords are published in the README, so they are only allowed on a local database
   const isLocal = /^mongodb:\/\/(127\.0\.0\.1|localhost)[:/]/.test(MONGO_URI);
-  if (!isLocal && (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD === 'admin123' || !process.env.DEMO_PASSWORD || process.env.DEMO_PASSWORD === 'Password123'))
+  if (!isLocal && process.env.ALLOW_DEMO_PASSWORDS !== 'true' && (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD === 'admin123' || !process.env.DEMO_PASSWORD || process.env.DEMO_PASSWORD === 'Password123'))
     throw new Error('This is an online database. Set your own ADMIN_PASSWORD and DEMO_PASSWORD first.');
   await connectDB();
   await Promise.all(Object.values(M).map((Model) => Model.deleteMany({})));
