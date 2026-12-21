@@ -196,8 +196,7 @@ Then open **http://localhost:5000**.
 
 1. Import the GitHub repo on https://vercel.com/new.
 2. Connect a **MongoDB Atlas** database (Vercel's Storage tab can create a free one and sets `MONGODB_URI`).
-3. Add the environment variable `SESSION_SECRET` (any long random text) and deploy.
-4. Run `npm run seed` once from your laptop with `MONGO_URI`, `ADMIN_PASSWORD` and `DEMO_PASSWORD` set to your online values. This clears that database first.
+3. Add the environment variables `ADMIN_PASSWORD` and `DEMO_PASSWORD` (your own private values) and deploy. If the database has no users yet, the deploy adds the admin account and the demo data. It never changes a database that already has users.
 
 Limits on Vercel: session reminders are only sent while someone is using the site, and live chat reaches people on the same server instance (a page refresh always shows every message).
 

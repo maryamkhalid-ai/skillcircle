@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm install --prefix server && npm install --prefix client",
-  "buildCommand": "npm run build --prefix client",
+  "buildCommand": "npm run build --prefix client && TZ=Asia/Karachi node server/seed/first-run.js",
   "outputDirectory": "client/dist",
   "functions": {
     "api/index.js": {

@@ -3,6 +3,7 @@ require('dotenv').config({ quiet: true });
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
+const crypto = require('crypto');
 const express = require('express');
 const session = require('express-session');
 const { MongoStore } = require('connect-mongo');
@@ -20,7 +21,10 @@ const io = new Server(server);
 setIO(io);
 
 const isProd = process.env.NODE_ENV === 'production';
-if (isProd && !process.env.SESSION_SECRET) throw new Error('Set SESSION_SECRET to a long random text before running in production.');
+const hasOnlineDb = /^mongodb\+srv:/.test(MONGO_URI);
+if (isProd && !process.env.SESSION_SECRET && !hasOnlineDb) throw new Error('Set SESSION_SECRET to a long random text before running in production.');
+// Without SESSION_SECRET, an online server derives one from its private database address
+const sessionSecret = process.env.SESSION_SECRET || (hasOnlineDb ? crypto.createHmac('sha256', MONGO_URI).update('session').digest('hex') : 'dev-secret-change-me');
 if (isProd) app.set('trust proxy', 1); // behind the proxy of Vercel or Render
 
 app.use(helmet({
@@ -31,7 +35,7 @@ app.use(express.json({ limit: '1mb' })); // 1 MB so a resized profile picture fi
 // Login sessions are stored in MongoDB, so they survive a server restart
 const sessionMiddleware = session({
   name: 'sc.sid',
-  secret: process.env.SESSION_SECRET || 'dev-secret-change-me',
+  secret: sessionSecret,
   store: MongoStore.create({ mongoUrl: MONGO_URI, collectionName: 'login_sessions' }),
   resave: false,
   saveUninitialized: false,

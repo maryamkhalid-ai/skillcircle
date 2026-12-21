@@ -15,10 +15,17 @@ module.exports = function setupSocket(io, sessionMiddleware) {
     return !!(await Group.exists({ _id: groupId, 'members.user': userId }));
   }
 
-  io.on('connection', async (socket) => {
-    const userId = socket.request.session?.userId;
-    const user = userId && (await User.findOne({ _id: userId, status: 'active' }, 'name role avatar'));
-    if (!user) return socket.disconnect(true);
+  // Look the user up before the connection opens, so no early "join-group" is missed on a slow database
+  io.use(async (socket, next) => {
+    try {
+      const userId = socket.request.session?.userId;
+      socket.user = userId && (await User.findOne({ _id: userId, status: 'active' }, 'name role avatar'));
+      next(socket.user ? undefined : new Error('Please log in.'));
+    } catch (e) { next(e); }
+  });
+
+  io.on('connection', (socket) => {
+    const { user } = socket;
     socket.data.userId = String(user._id);
     socket.join(`user:${user._id}`); // personal room for notifications
 
